@@ -34,11 +34,12 @@
 - 여러 분기에서 쓰는 변수에 `confirmed~` 같은 상태 형용사를 붙이지 않는다 — 기존 이름이라도 내가 추가한 분기(취소 등)에서 거짓이 되면 타입·출처 기반 중립 이름(`{system}OrderResponse`)으로 함께 바꾼다
 - **왜:** 판정 개념은 판정하는 레이어의 것이고, `cancelUnconfirmable{X}(x = confirmed{X})` 처럼 거짓인 이름은 읽는 사람을 오도한다
 
-### 메서드 네이밍 — 조회는 반환 구조, 동사는 호출 의도 (2026-04-16, 보강 3 · 최근 11-18, 병합 1 · 최근 10-28)
+### 메서드 네이밍 — 조회는 반환 구조, 동사는 호출 의도 (2026-04-16, 보강 4 · 최근 11-27, 병합 1 · 최근 10-28)
 - Service: `getXX`/`getXXs`, Optional 반환 금지, private 도 `get`(`find` ❌). Repository: JpaRepository `findXX`(Optional), 커스텀 `findXX`(nullable), QueryDsl `fetchXX`/`fetchAllXX` — 호출부는 Optional 이면 `orElseThrow`, nullable 이면 `?: throw`
 - 조회/집계는 반환 자료구조가 드러나게 — `get{Value}MapBy{Key}`(그룹핑 맵)·`get{Value}SumBy{Key}`(집계)·`get{Value}(key)`(단건). 주체는 **반환 대상**, 키는 `By{Key}`(`get{Key}()` ❌). 로컬 변수명도 동일, 구조가 바뀌면 동기화
 - `distribute` 는 한 입력을 여러 채널로 흩뿌릴 때만, 단일 시스템 전송/갱신은 `send`/`update` — 같은 도메인 형제 facade 메서드를 grep 해 통일(URL segment/Request DTO 도)
 - `get` 은 이미 있는 값을 꺼낼 때만 — 입력을 조합해 새 값을 만드는 함수(구분자 결합 식별자·포맷 조립)는 `generate{Concept}(a, b)`(`get{Concept}(a, b)` ❌), `get` 이면 호출부가 저장된 값의 조회로 오독한다
+- 복수를 돌려주는 선택·조회 메서드는 개수를 가르는 입력을 시그니처에 그대로 받는다 — 범위로 갈리면 `selectAll(key, startAt, endAt)`, 한 시점(`at`) 하나를 받아 복수를 돌려주면 어느 시각 기준인지 읽히지 않는다. 받은 파라미터는 모두 결과를 갈라야 한다 — 범위를 받으면 호출부는 '걸친 것만 온다' 로 읽으므로 읽지 않는 `startAt` 을 둔 시그니처는 선택지로도 내지 않고, 다른 동작이 필요하면 이름이 아니라 동작 차이를 선택지로 올린다 (11-27)
 - **왜:** 시그니처만 보고 반환 구조와 호출 의도를 알아야 정의로 점프하지 않는다
 
 ### URL Path — 행위 segment 와 HTTP 메서드 (2026-04-16, 보강 2 · 최근 11-02)
