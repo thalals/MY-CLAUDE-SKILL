@@ -12,15 +12,15 @@
 - 법인마다 정책이 다른 값 결정(배송 서비스 코드 매핑)의 최상위 분기 축은 carrier 같은 기술 축이 아니라 법인(corporation), carrier 선택은 별도 결정 지점(enum/selector)으로 — 정책의 소유 주체는 비즈니스 주체라 기술 축으로 분기하면 법인별 차이를 표현할 곳이 없다
 - 같은 외부 API 에 접속 대상이 하나 더 생기면(새 도메인·인증키로 전환, 전환기 병행 운영) 경로·스펙이 같은 인터페이스를 나누거나 새로 만들지 않고 같은 인터페이스의 `Map<BrandType, Client>` 빈을 한 벌 더 만든다. 고르는 일은 Selector `select(brand, 기준 시각)` 이 하고 호출부는 접속 대상을 모른다. 경로·스펙이 달라진 API 만 전용 인터페이스로 — 나누면 메서드가 복제되고 Selector 가 돌려줄 타입이 둘이라 호출부마다 분기한다 (11-26)
 - 그 설정은 기존 블록의 하위 필드가 아니라 `external-client.yml` 형제 블록(`{system}-{구분}`) + 같은 필드 모양의 별도 Properties 로, 블록마다 base-url·timeout·secrets 를 갖는다. 로그 client 이름도 기존 `{SYSTEM}_{BRAND}` 그대로 두고 새 접두를 만들지 않는다(두 대상은 요청 URL 호스트로 구분) — 기존 Properties·설정·로그 검색이 바뀌지 않는다 (11-26)
-- Selector 에 넘기는 기준은 조회 단위를 따른다 — 기간 목록 조회(수집)는 조회 범위 `selectAll(brand, startAt, endAt)`(범위가 전환 시각에 걸치면 둘, 아니면 하나), 특정 주문의 후속 조회는 그 주문의 결제 시각 `select(brand, at)`. 주문 단위 조회에 조회 범위를 내려 써 두 대상을 모두 부르고 합치지 않는다 — 결제 시각은 그 흐름이 가진 주문 데이터(저장된 채널 주문 레코드, 이벤트 처리면 코어 주문)에서 꺼낸다. 전환 시각 판단은 Selector 안에서만 한다 (11-30)
-
 ### 외부 연동 silent 실패 함정 — 응답 body 의 ok/status 필드, ShedLock 의 LockProvider 의존 (2026-05-13, 병합 1 · 최근 11-10)
 - **응답 검증:** Slack 등 다수 API 는 HTTP 200 + `body.ok = false` 로 실패를 알린다 — `isSuccessful` 만 검사하면 silent fail. ①HTTP status ②body 의 `ok`/`status`/`success` 둘 다 통과해야 성공, 실패는 println 이 아니라 `logger.error`
 - **ShedLock:** `@SchedulerLock` 이 있어도 Provider(Hazelcast)가 클러스터 형성에 실패하면 락이 JVM 로컬로 silent degrade → 전 인스턴스가 락 획득 → N중 실행
 - 점검: ①부팅 로그 `Members {size:N}` 가 인스턴스 수와 같은지(size:1 이면 standalone) ②정확성 critical 하면 fail-loud Provider(DynamoDB/Redis) 검토 ③진입 시점 `cluster.members.size`+IP 임시 로그로 실측 ④실행 카운트 모니터링 — 어노테이션·Bean 만 보면 정상처럼 보인다
 
-### ClientSelector — 현재 시스템의 데이터 구조에서 도출 (2026-05-28)
+### ClientSelector — 현재 시스템의 데이터 구조에서 도출 (2026-05-28, 보강 1 · 최근 11-30, 병합 1 · 최근 11-30)
 - Selector 작성 전 ①Properties 의 key 별 필드가 RestClient 설정에 흡수되는지/외부 참조가 필요한지 ②노출 범위(client 만 vs 메타 포함) ③부가 책임(검증/매핑) ④호출부 사용 패턴을 분석해 가장 단순한 형태(`select(key): Client` / 래퍼 / service 형)를 도출 — 다른 시스템의 Selector 모양을 그대로 따르지 않는다(dead field 만 남는다)
+- 접속 대상이 둘(전환기 병행)이면 Selector 에 넘기는 기준은 조회 단위를 따른다 — 주문 수집처럼 새로 생긴 것을 받는 기간 조회는 조회 범위 `selectAll(brand, startAt, endAt)`(범위가 전환 시각에 걸치면 둘, 아니면 하나), 특정 주문의 후속 조회는 그 주문의 결제 시각 `select(brand, at)`. 주문 단위 조회에 조회 범위를 내려 써 두 대상을 모두 부르고 합치지 않는다 — 결제 시각은 그 흐름이 가진 주문 데이터(저장된 채널 주문 레코드, 이벤트 처리면 코어 주문)에서 꺼낸다. 전환 시각 판단은 Selector 안에서만 한다 (11-30)
+- 클레임은 원주문이 있는 대상에만 생기므로 대상은 주문일자로 나뉜다 — 클레임 수집 기간이 전환 시각 뒤로 넘어가도 전환 전 주문의 취소·회수는 기존 대상에 쌓인다. 클레임 수집을 조회 범위로만 고르면 그 건을 놓친다 (11-30)
 
 ### 외부 API DTO 필드는 도메인 이름 + 어노테이션으로 원본 매핑 (2026-05-28, 보강 3 · 최근 10-29)
 - body/`@RequestParam`/`@PathVariable` 모두 Kotlin 이름은 의미 있는 도메인 이름(`stDate` → `startDate`), 외부 원본명은 어노테이션(`@field:JsonProperty("orderIds")`) — 이름이 완전히 같으면 어노테이션 생략. 외부 발급 식별자는 `origin{Resource}{Id|No}` prefix 로 기존 도메인 식별자명과 통일
