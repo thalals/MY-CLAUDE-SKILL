@@ -105,6 +105,10 @@ def main():
     head("daily history/SKILL.md (규칙 전문)")
     print((vault / "daily history" / "SKILL.md").read_text(encoding="utf-8").rstrip())
 
+    head("tag-guide.md (태그 지도 전문)")
+    tg = vault / "tag-guide.md"
+    print(tg.read_text(encoding="utf-8").rstrip() if tg.exists() else "없음 · 태그를 달지 않고 보고에서 알린다")
+
     head("proposals.md")
     proposals(vault, now.date())
 

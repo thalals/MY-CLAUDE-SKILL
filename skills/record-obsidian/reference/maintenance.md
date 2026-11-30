@@ -15,7 +15,7 @@
 
 ## 스킬 도구
 
-- `scripts/start.py`: 1단계 시작 출력. 오늘 날짜, daily SKILL 전문, 열린 제안과 마지막 전체 검진, 오늘 날짜 노트의 frontmatter·주제 목록, 이 세션의 기록 범위와 그 뒤 타임라인을 한 번에 낸다. `--session`, `--vault`.
+- `scripts/start.py`: 1단계 시작 출력. 오늘 날짜, daily SKILL 전문, 태그 지도(`tag-guide.md`) 전문, 열린 제안과 마지막 전체 검진, 오늘 날짜 노트의 frontmatter·주제 목록, 이 세션의 기록 범위와 그 뒤 타임라인을 한 번에 낸다. `--session`, `--vault`.
 - `scripts/timeline.py`: Claude·Codex 원본(jsonl)의 사용자 발언·명령·질문 답변·도구 거절 KST 시각. `--tools` 는 도구 호출, `--span` 은 날짜별 실제 활동 범위. 경로를 생략하면 현재 디렉터리의 최근 Claude 세션을 읽는다.
 - Codex 원본은 `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` 이며 ID 앞부분으로도 찾는다. 주입된 지침·메타 정보와 중복 미러 이벤트는 제외한다.
 - `scripts/session_hook.py` 는 Claude 훅 전용이고, 2026-11-11 부터 `~/.claude/settings.json` 에 등록하지 않는다. 기록은 사용자가 명령할 때만 하며, 기록하지 않은 세션을 자동으로 검사하거나 기록할지 묻지 않는다. 등록하면 SessionEnd 는 사용자 발언 3개 이상인 세션의 마지막 실제 활동 시각·원본 경로·종료 시각을 `~/.claude/record-obsidian/pending.tsv` 에 남기고, SessionStart 는 timeline.py 와 같은 기준으로 원본의 마지막 활동을 다시 읽어 daily sessions 의 끝 시각과 분 단위로 비교한다. 예전 4열 목록도 원본을 찾으면 보정하고, 원본이 없으면 기존 시각을 유지한다. 14일 보관 기준은 실제 종료 시각이다. Codex 훅 설치는 포함하지 않는다.
