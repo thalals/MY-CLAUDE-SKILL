@@ -37,6 +37,7 @@
 
 - 볼트: `/Users/hyeongminpark/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian` (경로에 공백이 있어 따옴표로 감싼다)
 - OMS(iic-oms)의 동작, 저장소 밖 호출자·구독자, 상태·불변식, 관장 범위, 결정 이유를 답하거나 코드를 바꾸기 전에 record 를 본다. 입구는 `record/IICombined.Co/OMS/index-guide.md` 이고, 질문에 경로·토픽·env 키·클래스·티켓 키가 있으면 `record/` 를 그 문자열로 먼저 검색한다.
+- 업무 개념(클레임, 교환, 재고 등)이나 연동 상대(SAP, SSG 등)로 찾을 때는 볼트 루트 `tag-guide.md` 에서 태그를 골라 그 파일의 '찾는 법' 대로 daily 주제와 record 노트를 검색한다. 태그로 못 찾으면 지도로 찾는다.
 - 믿는 순서: 지금 코드(origin/develop)·실측 > record > daily history > 저장소 docs·auto memory 의 시스템 사실. 서로 다르면 사용자에게 알린다.
 - record 노트를 근거로 쓰기 전에 frontmatter `basis` 이후 변경을 본다: `git log --oneline <basis sha>..origin/develop -- <paths>`. 저장소 위치: iic-oms `/Users/hyeongminpark/Desktop/iic/iic-oms`, oms-adapter `/Users/hyeongminpark/Desktop/iic/oms-adapter`
 - 지난 작업의 경위는 `daily history/index-guide.md`(시스템별)·`date-guide.md`(날짜별)에서 찾고, 날짜 노트(`daily history/YYYY/MM/YYYY-MM-DD.md`)는 `## ` 줄로 주제를 찾아 그 범위만 읽는다.
