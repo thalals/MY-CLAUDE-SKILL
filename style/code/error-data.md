@@ -9,9 +9,10 @@
 - 사용자가 두 필드를 이어 붙여 보내기로 정한 표시용 값(사유명 + 상세)은 폴백 체인이 아니라 조합이다 — 한쪽이 비면 있는 쪽만, 둘 다 비면 null. 주 필드가 없다고 나머지까지 버리는 것을 기본값으로 두지 않는다 (11-18)
 - **왜:** 잘못된 매핑은 추적 어려운 오염 — 비어있는 편이 낫고, 미묘한 의미 차이는 운영 맥락을 가진 사용자가 결정한다
 
-### 외부 코드값 enum — 도입 기준·코드 매핑·description (2026-04-27, 보강 5 · 최근 10-29, 정정 1 · 최근 10-29, 병합 1 · 최근 10-27)
+### 외부 코드값 enum — 도입 기준·코드 매핑·description·요청 전용 코드의 위치 (2026-04-27, 보강 6 · 최근 12-03, 정정 1 · 최근 10-29, 병합 1 · 최근 10-27)
 - 외부 코드값은 문자열 리터럴 대신 code 프로퍼티를 가진 enum 으로. 단 ①다른 곳 재사용 ②외부 직렬화 ③타입 안전성이 필요한 호출 지점이 모두 없고 응답 DTO 한 곳의 추출 메서드에서만 쓰는 2-3개 매핑이면 DTO 내부 `when`
 - 외부로 직렬화할 때만 `@JsonValue`/code 매개변수, 내부 분류 전용이면 companion `fromCode()` — 단순 1:1 이고 코드값이 enum 정체성과 강결합이면 매개변수 + `entries.firstOrNull { it.code == code } ?: throw`. 형제 enum 의 code·`@JsonValue` 구조를 옮기기 전에 데이터로 확인해 외부 코드가 enum name 과 같으면 code 프로퍼티 없이 `description` 만, 판정은 `it.name == code`(형제 enum 선례) — 같은 값을 두 번 관리하지 않는다
+- 한 요청 DTO 에서만 보내는 외부 코드(사유 코드·철회 코드)는 그 요청 DTO 안 nested enum 으로 관리한다 — 이름은 외부 문서의 타입명, `description` 은 문서 원문. 응답 해석용 기존 enum 에 요청 코드 필드(`@JsonValue requestCode`)를 얹지 않고, 두 요청의 코드 표가 같아도 `enums/` 공용 파일로 묶지 않고 DTO 마다 둔다 (12-03)
 - 응답 DTO 의 코드 필드 타입은 enum 이 아니라 `String?` — 미지 코드 하나가 응답 전체 역직렬화를 깨면 안 된다. 판정 전에 companion `from(name: String?)`(형제 enum 의 nameMap 구조, 미지 값은 `ErrorMessage.Common.INVALID_ENUM_NAME`(클래스명·입력값) ClientException — 전용 상수 신설 금지)으로 enum 으로 바꾸고 인스턴스 술어(`isXxx()`)를 부른다 — 문자열 그대로 `==` 비교해 미지 값을 false 로 흘리는 술어는 silent 에러 지점
 - `description: String` 으로 한국어 의미(`{CODE}("판매중")`) — 운영/디버깅/로깅용. 운영자가 고르는 Admin API 파라미터가 외부 상태값이면 Swagger `description` 에도 상태마다 '외부 정의 + 우리 처리 결과'
 - **왜:** 리터럴은 오타·컴파일 검증 부재, 외부 코드는 의미가 안 보인다. 반대로 한 곳용 매핑의 enum 분리는 데이터와 매핑 표를 분산시킨다
