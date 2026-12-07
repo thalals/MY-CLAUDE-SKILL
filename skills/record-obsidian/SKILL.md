@@ -17,7 +17,7 @@ description: Use when the user asks to record, save, or organize a conversation 
 - 호출 한 번이 그때까지의 대화 전체를 다시 읽는다(11-16 실측: 기록 한 번에 호출 43번 × 평균 24만 토큰). 그래서 본 대화에서는 호출을 줄인다.
   - 독립된 읽기와 편집은 한 메시지에 함께 보낸다.
   - 호출이 많은 record 갱신은 규칙과 노트만으로 시작하는 서브에이전트에 맡긴다.
-- 폴더·노트 종류·시스템 구성, 규칙 파일, 이 스킬은 사용자가 확인한 제안으로만 바꾼다(`<스킬>/reference/proposals.md`).
+- record 의 설계(시스템 폴더 안의 폴더 구성·노트 종류·배치 규칙·새 노트, 새 시스템 사전)는 에이전트가 관리하고 찾기 효율이 나아지는 쪽으로 바로 고친다(record SKILL '폴더와 이름', 2026-12-07 사용자 위임). 공통 규칙 파일(record·daily history SKILL, record-lint), 이 스킬, tag-guide 본 목록, 사용자가 정한 것은 사용자가 확인한 제안으로만 바꾼다(`<스킬>/reference/proposals.md`).
 - 태그는 볼트 루트 `tag-guide.md` 에 있는 것만 단다. 맞는 태그가 없으면 그 파일 '후보' 에 더해 쓰고 보고에서 묻는다. 고르는 법과 다는 자리는 그 파일과 daily·record SKILL 이 정한다.
 
 ## 지키는 것
