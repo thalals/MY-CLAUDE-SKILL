@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- research-efficiency: 모델을 부르지 않고 날마다 스킬 실행을 runs.tsv 에 옮긴다(D-14, A-03).
+<!-- research-efficiency: 모델을 부르지 않고 날마다 23:50 과 로그인할 때 스킬 실행을 runs.tsv 에 옮긴다(D-14, A-03, A-05).
+     창은 7일이다. 3일 창은 금요일 저녁에 끄고 월요일에 켠 주말의 낮 실행을 놓쳤다(F-21).
      설치: cp 이 파일 ~/Library/LaunchAgents/local.research-efficiency.runs.plist
            launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.research-efficiency.runs.plist
      지금 한 번: launchctl kickstart gui/$(id -u)/local.research-efficiency.runs
@@ -14,8 +15,10 @@
 	<array>
 		<string>/bin/sh</string>
 		<string>-c</string>
-		<string>date "+%Y-%m-%d %H:%M:%S"; /opt/homebrew/bin/python3 -B "$HOME/.claude/skills/research-efficiency/scripts/efficiency.py" runs --days 3 --save | tail -1</string>
+		<string>date "+%Y-%m-%d %H:%M:%S"; /opt/homebrew/bin/python3 -B "$HOME/.claude/skills/research-efficiency/scripts/efficiency.py" runs --days 7 --save | tail -1</string>
 	</array>
+	<key>RunAtLoad</key>
+	<true/>
 	<key>StartCalendarInterval</key>
 	<dict>
 		<key>Hour</key>
