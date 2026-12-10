@@ -43,12 +43,13 @@
 - 복수를 돌려주는 선택·조회 메서드는 개수를 가르는 입력을 시그니처에 그대로 받는다 — 범위로 갈리면 `selectAll(key, startAt, endAt)`, 한 시점(`at`) 하나를 받아 복수를 돌려주면 어느 시각 기준인지 읽히지 않는다. 받은 파라미터는 모두 결과를 갈라야 한다 — 범위를 받으면 호출부는 '걸친 것만 온다' 로 읽으므로 읽지 않는 `startAt` 을 둔 시그니처는 선택지로도 내지 않고, 다른 동작이 필요하면 이름이 아니라 동작 차이를 선택지로 올린다 (11-27)
 - **왜:** 시그니처만 보고 반환 구조와 호출 의도를 알아야 정의로 점프하지 않는다
 
-### URL Path — 행위 segment 와 HTTP 메서드 (2026-04-16, 보강 2 · 최근 11-02)
+### URL Path — 행위 segment 와 HTTP 메서드 (2026-04-16, 보강 3 · 최근 12-10)
 - `/v1/{api-type}/{domain}/{behavior}/...` — api-type: api, internal-api, admin-api, batch-api
 - behavior 는 행위만(`{domain}/collect-{object}`) — 대상 데이터의 상태(`-waiting`)는 경로가 아니라 엔티티명이 가진다
 - 리소스 update/replace 는 `POST .../send` ❌ → `PUT /v1/{api-type}/{domain}/{resource}`, 도메인 행위(취소/승인 등 상태 전이)만 POST + segment
 - internal-api 의 행위 POST 는 대상 식별자(주문번호 등)를 path variable 이 아니라 body 에 — `POST /v1/internal-api/{domain}/{behavior}` + body `{ orderNo, … }`. 같은 컨트롤러의 형제 엔드포인트가 이미 그 형태면 그대로 따른다
 - 외부 스펙이 준 경로라도 우리 API 경로는 프로젝트 컨벤션 우선(외부 계약이 강제할 때만 예외)
+- 보강(12-10): 수신 경로는 부르는 쪽으로 정한다 — 외부 업체 웹훅은 같은 업체의 기존 수신 경로 묶음 아래에 두어 그 인증 설정을 그대로 쓰고(추천 수락), 사내 시스템이 부르는 API 는 대상 저장소의 기존 경로 관례가 달라도 `/v1/internal-api/...` 로 따로 열고 경로·인증은 팀 기준 저장소 규칙을 따른다(대상 저장소 관례를 따른 추천은 정정됨)
 
 ## 더 신경써야 할 것
 
