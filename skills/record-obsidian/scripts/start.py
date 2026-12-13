@@ -3,8 +3,10 @@
 사용: python3 start.py [--session <세션 ID 앞부분 또는 jsonl 경로>] [--vault <볼트 경로>]
 
 - 오늘 날짜·시각(KST), daily history/SKILL.md 전문, 열린 제안과 마지막 전체 검진,
-  오늘 날짜 노트의 frontmatter 와 주제(H2) 줄 번호·설명 줄, 이 세션이 이미 기록된 범위 끝,
+  대분류별 오늘 날짜 노트의 frontmatter 와 주제(H2) 줄 번호·설명 줄, 이 세션이 이미 기록된 범위 끝,
   그 뒤의 타임라인(timeline.py --span)을 낸다.
+- 대분류는 daily SKILL '대분류' 를 따른다. 회사 노트는 daily history/YYYY/MM/YYYY-MM-DD.md,
+  그 밖의 대분류는 daily history/<대분류>/YYYY/MM/<대분류>-YYYY-MM-DD.md 다.
 - 세션은 timeline.py 와 같은 기준으로 찾는다(기본은 현재 작업 디렉터리의 최근 Claude 세션).
 - 파일은 읽기만 한다. 세션 원본이 없으면 그렇다고 쓰고 타임라인을 건너뛴다.
 """
@@ -54,12 +56,26 @@ def proposals(vault, today):
     print("\n".join(opened) if opened else "열린 제안 없음")
 
 
-def today_note(vault, now):
-    rel = f"daily history/{now:%Y}/{now:%m}/{now:%Y-%m-%d}.md"
+def categories(vault):
+    """회사 밖 대분류. daily history 바로 아래에서 연도 폴더가 아닌 폴더다(daily SKILL '대분류')."""
+    root = vault / "daily history"
+    return sorted(d.name for d in root.iterdir() if d.is_dir() and not re.fullmatch(r"\d{4}", d.name))
+
+
+def today_notes(vault, now):
+    print("[회사]")
+    note_state(vault, f"daily history/{now:%Y}/{now:%m}/{now:%Y-%m-%d}.md", "없음 · 새로 만든다")
+    for cat in categories(vault):
+        print(f"\n[{cat}]")
+        note_state(vault, f"daily history/{cat}/{now:%Y}/{now:%m}/{cat}-{now:%Y-%m-%d}.md",
+                   "없음 · 이 대분류의 주제를 기록할 때만 만든다")
+
+
+def note_state(vault, rel, missing):
     path = vault / rel
     print(rel)
     if not path.exists():
-        print("없음 · 새로 만든다")
+        print(missing)
         return
     text = path.read_text(encoding="utf-8")
     print(f"있음 · {len(text.encode())} bytes · 병합한다. 병합할 주제 절만 읽는다")
@@ -80,15 +96,18 @@ def today_note(vault, now):
 
 
 def recorded_end(vault, sid):
-    """daily 노트 sessions 줄에서 이 세션의 기록 범위를 찾는다. (파일, 범위) 의 가장 최근 것."""
+    """모든 대분류의 daily 노트 sessions 줄에서 이 세션의 기록 범위를 찾는다. 날짜와 범위 끝이 가장 늦은 것."""
     hits = []
-    for f in sorted((vault / "daily history").rglob("????-??-??.md")):
+    for f in (vault / "daily history").rglob("*????-??-??.md"):
         for line in frontmatter(f.read_text(encoding="utf-8")).splitlines():
             if sid in line:
                 m = RANGE.search(line)
                 if m:
-                    hits.append((f.stem, m.group(1), m.group(2)))
-    return hits[-1] if hits else None
+                    hits.append((f.stem[-10:], m.group(2), f.stem, m.group(1)))
+    if not hits:
+        return None
+    _, end, stem, start = max(hits)
+    return (stem, start, end)
 
 
 def main():
@@ -112,8 +131,8 @@ def main():
     head("proposals.md")
     proposals(vault, now.date())
 
-    head("오늘 날짜 노트")
-    today_note(vault, now)
+    head("오늘 날짜 노트 (대분류별)")
+    today_notes(vault, now)
 
     head("이 세션")
     try:

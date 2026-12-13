@@ -37,7 +37,7 @@ def user_utterances(transcript):
 def recorded_until():
     """세션 ID → 날짜 노트 sessions 에 기록된 범위 끝(KST datetime) 가운데 가장 늦은 것."""
     out = {}
-    for d in DAILY.rglob("????-??-??.md"):
+    for d in DAILY.rglob("*????-??-??.md"):
         year = int(d.stem[:4])
         text = d.read_text(encoding="utf-8")
         head = text.split("\n---", 1)[0] if text.startswith("---") else ""
