@@ -40,10 +40,11 @@
 ### 마이그레이션 전환기 이중 소스 조회는 runCatching 신규 우선 + 인라인 fallback (2026-07-21)
 - `val x = runCatching { newClient.get(id) }.getOrNull()` 로 신규 먼저 → `if (x != null) 신규 else 레거시` 인라인 분기, 레거시 경로에 제거 대상 TODO — 전환기엔 신규가 source of truth
 
-### 조회는 필요한 단위에 맞는 API 로 — 다건은 IN절 배치, 단건은 단건 조회 (2026-07-21, 보강 3 · 최근 10-30, 병합 1 · 최근 10-28)
+### 조회·삭제는 필요한 단위에 맞는 API 로 — 다건은 IN절 배치, 단건은 단건 조회, 조건 삭제는 조회 없이 (2026-07-21, 보강 4 · 최근 12-15, 병합 1 · 최근 10-28)
 - `ids.map { getById(it) }`(N회) 금지 — 리포지토리 `findAllBy{Key}In(keys)` 배치 조회 후 서비스의 private `get` 메서드로 래핑(단일 진입점). 재사용 의도의 공통 조회는 연관을 온전히 로드(`@EntityGraph`) — 한 호출처 최소 필요로 좁히면 다른 재사용처에서 N+1/불완전 로드. 메서드명은 기존 리스트 반환 네이밍(`findAllBy…`)에 통일
 - `getXxxs(상위키).firstOrNull { }` 대신 단건 `getXxx(id)`(없으면 추가 고려), not-found 는 클라이언트 에러 핸들러에 위임. 2단계 조회(매핑 → 상세)의 상세 입력은 1단계 응답 전체가 아니라 요청 건과 정확히 매칭된 키만
 - 대상 건 처리 흐름(확정 등)은 그 건의 키로만 묻는다 — 형제 수집 흐름의 '채널 전체 목록 조회 → 메모리 필터' 를 복제하지 않고 PK+SK 단건 존재 확인(`isExist{X}`). 외부 API 에 대상 한정 파라미터(라인 순번 목록 등)가 있으면 응답을 메모리에서 거르지 말고 요청에 담는다 — 빈 값이면 전체가 오는지 실측해 보고
+- 삭제도 같다 — 조건으로 정해지는 행은 조회해 와서 `deleteAll(조회 결과)` 하지 않고 조건 삭제 쿼리 한 번(`@Modifying(clearAutomatically = true, flushAutomatically = true)` + JPQL `delete … where`). Spring Data 이름 파생 `deleteBy…` 도 안에서 조회 후 한 건씩 지워 대신하지 못한다. 조건 삭제는 엔티티 콜백·연관 cascade 를 거치지 않으니 둘 다 없는 엔티티인지 먼저 본다 (12-15)
 - **왜:** N round-trip → 1쿼리, 목록+필터는 불필요한 페이로드 + not-found 이중화
 
 ### QueryDSL — projection 은 constructor + Result data class, 애그리게이트 걸친 집계는 코드에서 (2026-09-23, 병합 1 · 최근 10-28)

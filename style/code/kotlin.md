@@ -2,8 +2,10 @@
 
 > 읽는 때: Kotlin 코드를 쓰거나 고칠 때. 색인은 `index.md`.
 
-### 기본 원칙 (보강 5 · 최근 11-18, 병합 2 · 최근 11-10)
+### 기본 원칙 (보강 7 · 최근 12-15, 병합 2 · 최근 11-10)
 - `val` 우선·`var` 최소화, data class 불변. null safety, 컬렉션 연산(`map`/`filter`/`fold`)·expression-bodied 함수 우선, 명령형 루프 지양, 행위를 파라미터로 넘길 때는 고차 함수·람다
+- Java 코드도 불변 선언 — 새로 쓰거나 고친 코드의 지역변수와 매개변수(메서드·생성자·람다·catch)에 모두 `final`. 람다는 타입을 적어 `(final String code) ->`, record 컴포넌트는 붙일 수 없다(원래 final). 손대지 않은 기존 메서드는 그대로 (12-15)
+- 시각은 `Instant` 로 받는다 — `LocalDate.now()`·`LocalDateTime.now()` 로 서버 기본 시간대가 날짜를 정하게 두지 않고, 날짜가 필요한 곳에서 기준 시간대(계정 시간대 등)를 명시해 `atZone(…).toLocalDate()`. 날짜 타입 칼럼은 넘기는 자리에서만 바꾸고, 테스트는 `Instant.parse(…)` 로 시각을 고정한다 — 서버 시간대에 기대면 배포 환경마다 날짜가 달라진다 (12-15)
 - 인자 2개 이상이면 모두 named arguments, 1개면 위치 기반(람다 단독 호출·builder/DSL 예외) — 같은 타입 파라미터 순서 실수 방지. 모듈 간 위임 호출(호출부 → `{Domain}Writer` → `{Domain}CommandService`)도 예외 없음
 - private 호출은 `this.` 명시, 여러 줄 리스트/인자는 후행 쉼표, Backing Property 는 `private var _x: T?` + `val x: T get() = _x ?: …`
 - object 유틸 호출 형태는 다수 패턴을 grep 해 따른다 — 다수가 static import(`isXxx()`)면 `{Utils}.isXxx()` 를 섞지 않는다
