@@ -32,11 +32,12 @@
 ### MockController 응답은 실 응답 예시 기반 + 식별자 분기 (2026-05-28)
 - 실 응답 예시를 companion object 의 const JSON 으로, `when (식별자)` 분기로 케이스별 반환(else 기본 케이스 포함). 반환 타입 `String` + `produces = APPLICATION_JSON_VALUE` — DTO 미매핑 필드도 실 응답 그대로 보존. 예시 N개를 받으면 N개 모두 분기로 — 식별자만 바꿔 시나리오 재현 가능해야 한다
 
-### Facade 는 트랜잭션 분리가 필요할 때만 — 평소엔 시스템 단위 Service, 외부로 나가는 Internal API 응답은 전용 Response DTO (2026-06-09, 보강 2 · 최근 07-10, 병합 2 · 최근 11-10)
+### Facade 는 트랜잭션 분리가 필요할 때만 — 평소엔 시스템 단위 Service, 외부로 나가는 Internal API 응답은 전용 Response DTO (2026-06-09, 보강 3 · 최근 12-17, 병합 2 · 최근 11-10)
 - 도메인 경계가 모호한 프로젝트에서 새 행위(재고/주문/클레임)는 기존 `{System}Service` 에 메서드 추가 — `{System}{Behavior}Service` 사전 분할 금지(책임 비대가 명확해진 시점에). DB 트랜잭션을 거는 도메인이 아니면 Facade 도 불필요 — 외부 연동/수집은 `{System}Service` 에 바로
 - Facade 는 트랜잭션 분리가 필요한 외부 서비스 호출이 한 작업 단위에 있을 때만. 외부 호출 없이 도메인 상태만 보고 선행 단계를 자동 수행하는 순차 처리는 도메인 Service 공통 메서드에 두고, 같은 시퀀스를 직접 수행하던 산재 호출부(리스너/컨트롤러/스케줄러)를 grep 으로 수렴(호출자별 차이는 `Instant? = null` + `?:` 선택 파라미터)
 - `{Domain}Facade` 관례가 있는 프로젝트에선 cross-reader aggregation·외부 연동을 전용 Service 대신 기존 `{Domain}Facade` 에 — `@Service` 로 두되 클래스레벨 `@Transactional` 금지(Reader 자체 readOnly, 외부 HTTP 는 트랜잭션 밖)
 - 다른 모듈이 소비하지 않고 외부(어댑터)로 나가는 Internal API 응답은 공용 `Read` 대신 `{module}/controller/response/` 의 전용 Response DTO. QueryService/Reader 는 raw 조회, 크로스모듈 조합·응답 완성은 Facade — 공용 Read 를 외부 응답으로 흘리면 내부 조회 모델이 외부 계약에 묶인다
+- 보강(12-17): 서비스 하나만 부르는 Facade 는 만들지 않는다 — 요청 행을 돌며 위임하는 것뿐이면 그 반복을 Service 공개 메서드로 두고 컨트롤러가 Service 를 직접 부른다. 이미 만든 Facade 를 없앨 때 커밋 단위가 바뀌는지는 `code/design.md` "Spring·라이브러리 동작 함정" 항목의 트랜잭션 경계로 확인한다
 - **왜:** 경계 없는 행위별 service 는 책임 불명확·호출부 결정 비용·의존성만 늘리고(YAGNI 의 구조 버전), 상태 전이 규칙이 경로마다 중복되면 진입점별로 동작이 갈린다
 
 ### 외부 전송 DTO 조립 — 필드 소스별 4분류 처리 (2026-07-20, 보강 1 · 최근 09-28)
