@@ -2,10 +2,11 @@
 
 > 읽는 때: 외부 API 클라이언트·DTO·Admin/Schedule API·Mock 을 만들거나 고칠 때. 색인은 `index.md`.
 
-### RestClient 구성·baseUrl·인코딩 (2026-04-16, 병합 1 · 최근 10-28)
+### RestClient 구성·baseUrl·인코딩, 클라이언트만 추가하는 요청의 범위 (2026-04-16, 보강 1 · 최근 12-29, 병합 1 · 최근 10-28)
 - `@HttpExchange` interface + `HttpServiceProxyFactory`, `JdkClientHttpRequestFactory`(Virtual Thread). `ExternalClientLogger.log()` 로깅 interceptor(예외 시에도), `ExternalInterfaceException` 에러 핸들러
 - `@GetExchange` 에 API 전체 경로 명시, baseUrl 은 도메인만 — URL 경로 중복 같은 설정 문제는 코드(`@GetExchange` 경로)로 우회하지 않고 env 파일을 수정(코드를 바꾸면 API 스펙 정의가 왜곡된다)
 - EUC-KR 같은 비표준 인코딩 확인 필수 — interceptor 로깅도 response charset 에 맞게 디코딩
+- 보강(12-29): 부를 API 를 말하지 않은 '클라이언트 추가' 요청은 메서드 없는 인터페이스와 설정(Properties·설정 클래스·yml)까지가 범위다 — 물어야 하면 '틀만 추가' 를 추천하고, 옮길 만한 기존 호출은 사실 한 줄로만 알린다(기존 호출 이관을 추천했다가 API 는 연동하지 않는다는 답을 받았다). 쓸 기술을 지정받으면 프로젝트 버전에서 되는지(`RestClient` 는 spring-web 6.1·Spring Boot 3.2 부터)와 이미 쓰는 곳을 첫 답에 적는다
 
 ### 브랜드/법인·접속 대상별 추상화 (2026-04-16, 보강 3 · 최근 11-30, 병합 1 · 최근 11-10)
 - Properties: `Map<BrandType, Config>` 패턴, 단일 브랜드로 시작해도 브랜드별 구조. Properties 는 순수 데이터 클래스 — reverse map/역방향 조회 메서드를 넣지 않고 조회 로직은 사용처에
@@ -70,9 +71,10 @@
 - 보강: 응답 스키마가 티켓/문서/참조 어디에도 없으면 추측 DTO 대신 (승인 하에) dev 최소 요청 실호출로 구조 확보 후 작성
 - **왜:** 내부 검증은 외부 제약의 부분집합. 대량 작업 실패는 롤백/재실행 비용이 크다
 
-### 참조 프로젝트 활용 (2026-04-16, 보강 1 · 최근 10-23)
+### 참조 프로젝트 활용 (2026-04-16, 보강 2 · 최근 12-29)
 - 외부 연동 작업 시 gentlemonster-oms-backend, tamburins-oms-backend 를 먼저 탐색 — 기존 구현 패턴, API key/sandbox/브랜드 분리 여부, TLS·인증 방식 설정 차이까지 비교 검증
 - 보강(10-23): 기존 엔티티·테이블의 재사용 방식(필드 추가 vs PK/SK 재설계)을 정할 때도 같은 저장 패턴을 쓰는 사내 다른 프로젝트의 사용처(같은 테이블의 키 설계·GSI 선례)를 먼저 보고 설계안을 제시한 뒤 작업에 들어간다 — 재사용 티켓에도 "설계 → 확인 → 구현" 순서
+- 보강(12-29): 사내 시스템을 부르는 클라이언트를 새로 붙일 때 설정은 같은 저장소의 다른 클라이언트가 아니라 같은 시스템을 이미 부르는 형제 저장소(oms-adapter 등)를 기준으로 첫 계획부터 잡는다 — 설정 클래스 이름, 인증 방식, yml 키, 타임아웃, 오류 처리를 맞추고 출처를 계획에 적는다. 같은 저장소 쪽 모양으로 먼저 만들었다가 형제 저장소를 참고하라는 지시를 받았다('같은 시스템' 으로 좁힌 것은 Claude 해석). 옮기지 않을 것은 `work/scope.md` "타 환경 적용·레퍼런스 패턴을 그대로 쓰지 않기" 항목으로 고른다
 
 ### 스케줄 API·새 외부 API 추가 시 Admin API 도 함께 — Admin 전용 수동 처리는 컨트롤러 안에서 바로 (2026-05-06, 보강 3 · 최근 12-03)
 - 동일 facade 호출·동일 시그니처, 인증만 다르게(`schedule-basic-auth` vs `admin-basic-auth`). http 샘플도 양쪽 추가
