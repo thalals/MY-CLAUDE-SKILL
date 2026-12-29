@@ -7,7 +7,7 @@
   그 뒤의 타임라인(timeline.py --span)을 낸다.
 - 대분류는 daily SKILL '대분류' 를 따른다. 회사 노트는 daily history/YYYY/MM/YYYY-MM-DD.md,
   그 밖의 대분류는 daily history/<대분류>/YYYY/MM/<대분류>-YYYY-MM-DD.md 다.
-- 세션은 timeline.py 와 같은 기준으로 찾는다(기본은 현재 작업 디렉터리의 최근 Claude 세션).
+- 세션은 timeline.py 와 같은 기준으로 찾는다(기본은 지금 Claude 세션, 그 원본이 없으면 현재 작업 디렉터리의 최근 Claude 세션).
 - 파일은 읽기만 한다. 세션 원본이 없으면 그렇다고 쓰고 타임라인을 건너뛴다.
 """
 

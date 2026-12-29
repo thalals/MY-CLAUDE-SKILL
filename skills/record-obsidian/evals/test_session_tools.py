@@ -103,6 +103,30 @@ class SessionToolsTest(unittest.TestCase):
         with patch.object(timeline,'PROJECTS',self.root/'claude'),patch.object(timeline,'CODEX_SESSIONS',self.root/'codex'):
             self.assertEqual(timeline.find_session('abcdef12'),p)
 
+    def test_default_session_prefers_current_session_id(self):
+        cwd=self.root/'work';cwd.mkdir()
+        here=self.root/'claude'/timeline.re.sub(r'[^A-Za-z0-9-]','-',str(cwd));other=self.root/'claude/other'
+        here.mkdir(parents=True);other.mkdir()
+        recent=here/'recent.jsonl';recent.write_text('')
+        current=other/(self.sid+'.jsonl');current.write_text('')
+        with patch.object(timeline,'PROJECTS',self.root/'claude'),patch.object(timeline.os,'getcwd',return_value=str(cwd)):
+            for sid,expected in [(self.sid,current),('00000000-no-such-session',recent),('',recent)]:
+                with patch.dict(timeline.os.environ,{'CLAUDE_CODE_SESSION_ID':sid}):self.assertEqual(timeline.find_session(None),expected)
+
+    def chain(self, *rows):
+        self.write([{**self.msg(role,text,f'2026-11-10T00:0{i}:00Z'),'uuid':uid,**parent} for i,(role,text,uid,parent) in enumerate(rows)])
+        return self.run_timeline()
+
+    def test_rewound_utterance_is_marked_across_compaction(self):
+        out=self.chain(('user','첫 요청','a',{'parentUuid':None}),('user','취소한 요청','x',{'parentUuid':'a'}),('assistant','답변','b',{'parentUuid':'a'}),('user','압축 뒤 요청','c',{'parentUuid':None,'logicalParentUuid':'b'}))
+        self.assertIn('발언·되돌림  취소한 요청',out)
+        self.assertEqual(out.count('되돌림'),1)
+
+    def test_broken_parent_chain_marks_nothing_and_says_so(self):
+        out=self.chain(('user','첫 요청','a',{'parentUuid':None}),('user','이어진 요청','c',{'parentUuid':'missing'}))
+        self.assertNotIn('·되돌림',out)
+        self.assertIn('되돌림 표시 없음',out)
+
     def three_messages(self, at):
         self.write([self.msg('user',f'요청 {i}',at-datetime.timedelta(minutes=3-i)) for i in range(3)]+[self.msg('assistant','완료',at)])
 
