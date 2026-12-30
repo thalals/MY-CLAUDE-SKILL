@@ -49,15 +49,17 @@ STYLE = HOME / "Library/Mobile Documents/com~apple~CloudDocs/claude/style"
 VAULT = HOME / "Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian"
 KST = timezone(timedelta(hours=9))
 
-# 정가($/백만 토큰): 입력, 5분 캐시 쓰기, 1시간 캐시 쓰기, 캐시 읽기, 출력. 2026-11-16 Anthropic 가격표.
+# 정가($/백만 토큰): 입력, 5분 캐시 쓰기, 1시간 캐시 쓰기, 캐시 읽기, 출력. 2026-11-16 Anthropic 가격표, 5.6 두 모델은 2026-12-30 확인.
 # 종류가 다른 토큰을 한 숫자로 견주는 가중치다. 구독 한도의 계산식이 아니다.
 PRICES = {
     "claude-fable-5-2": (8, 10, 16, 0.20, 40),
     "claude-fable-5-1": (10, 12.5, 20, 0.25, 50),
     "claude-fable-5": (10, 12.5, 20, 1, 50),
+    "claude-opus-5-6": (4, 5, 8, 0.20, 20),
     "claude-opus-5-5": (4, 5, 8, 0.20, 20),
     "claude-opus-5": (5, 6.25, 10, 0.50, 25),
     "claude-opus-4-8": (5, 6.25, 10, 0.50, 25),
+    "claude-sonnet-5-6": (2, 2.5, 4, 0.10, 10),
     "claude-sonnet-5-5": (2, 2.5, 4, 0.10, 10),
     "claude-sonnet-5": (2, 2.5, 4, 0.20, 10),
     "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50),
@@ -80,7 +82,8 @@ CMD = re.compile(r"<command-name>/?([^<\s]+)</command-name>")
 
 def price(model, ctx):
     for key in sorted(PRICES, key=len, reverse=True):
-        if model.startswith(key):
+        # 이름 뒤에 날짜나 [1m] 이 붙은 것만 같은 모델로 본다. 새 버전(claude-opus-5-6)이 옛 단가(claude-opus-5)로 잡히지 않게 한다.
+        if re.fullmatch(re.escape(key) + r"(-\d{8})?(\[\w+\])?", model):
             return HAIKU_OVER_100K if key == "claude-haiku-5-5" and ctx > 100_000 else PRICES[key]
     return None
 

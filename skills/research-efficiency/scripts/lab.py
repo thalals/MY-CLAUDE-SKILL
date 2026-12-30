@@ -125,7 +125,8 @@ def attempt_runs(it, runs):
 def attempt_line(it, runs):
     rows, done = attempt_runs(it, runs)
     s = (f"{it['id']} {it['title']} · 대상 {get(it, '대상 스킬') or '?'} · 바꾼 때 {get(it, '바꾼 때') or '?'}"
-         f" · 바꾼 뒤 실행 {len(done)}/{get(it, '필요 횟수') or '?'}번")
+         + (" · 스킬 실행으로 세지 않는다(볼 명령은 시도의 틀렸다고 볼 기준)" if get(it, "대상 스킬") == "없음"
+            else f" · 바꾼 뒤 실행 {len(done)}/{get(it, '필요 횟수') or '?'}번"))
     if done:
         m = med(done, "total_ref_usd")
         s += f" · 기준 단가 환산 중앙값 ${m:.2f}"
