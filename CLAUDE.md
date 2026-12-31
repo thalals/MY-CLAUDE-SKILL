@@ -32,7 +32,7 @@ iCloud `claude/` 아래는 모두 GitHub 로 올라간다. 볼트 노트(사용�
 
 ## 꺼 둔 스킬과 커넥터
 
-30일 동안 쓰지 않은 스킬과 MCP 는 `~/.claude/settings.json` 의 `skillOverrides`, `deniedMcpServers`, `enabledPlugins` 로 껐다(2026-12-31 사용자 결정). 요청에 필요하면 꺼 둔 것과 되살릴 줄을 알린다.
+30일 동안 쓰지 않은 스킬과 MCP 는 `~/.claude/settings.json` 의 `skillOverrides`, `deniedMcpServers`, `enabledPlugins` 로 껐다(2026-12-31 사용자 결정). 요청에 필요하면 꺼 둔 것과 되살릴 줄을 알린다. 하니스는 이 커넥터를 '조직 정책이 막았다' 고 안내하지만 관리자가 아니라 이 설정이 막은 것이다.
 
 ## 시스템 사전 (Obsidian record)
 
