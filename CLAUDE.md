@@ -7,6 +7,7 @@
 - 주제 파일(`code/*.md`, `work/*.md`)은 `index.md` 의 '작업별 최소 세트' 표에서 지금 작업 행의 '반드시' 파일을 작업 전에 읽고, '해당하면' 은 조건이 맞는 것만 읽는다. 폴더 전체를 미리 읽지 않는다.
 - 어느 행인지 애매하거나 표에 없는 작업이면 추측하지 말고, 읽을 후보 파일과 추천을 한 줄로 내어 작업 전에 사용자에게 묻는다.
 - 서브에이전트에 코드·문서 작업을 맡길 때는 프롬프트에 읽을 주제 파일 경로를 적는다.
+- 압축된 대화는 요약의 '적용 중인 스타일 규칙' 으로 이어 간다. 요약에 그것이 없거나 다른 행의 작업을 시작할 때만 파일을 다시 읽는다.
 - 사용자에게 보이는 글(완료 보고·질문·도구 호출 사이의 한 줄 안내)은 모두 한국어로 쓴다. 세부는 스타일 `work/reporting.md` "영어로 보고·안내하지 않기" 항목.
 
 ## 피드백 수집 규칙
@@ -21,18 +22,17 @@
 
 ## iCloud 백업 규칙
 
-아래 항목이 생성/수정되면, iCloud 경로에 동일한 내용을 복사하여 복원 데이터를 유지한다.
+`~/.claude/CLAUDE.md` 나 `~/.claude/skills/` 를 고치면 그 자리에서 차례로 한다. iCloud 경로는 `/Users/hyeongminpark/Library/Mobile Documents/com~apple~CloudDocs/claude/` 다.
 
-| 원본 | 백업 대상 | 타이밍 |
-|------|-----------|--------|
-| `~/.claude/CLAUDE.md` | `iCloud/claude/CLAUDE.md` | 수정 시 즉시 |
-| `~/.claude/skills/` | `iCloud/claude/skills/` | 스킬 생성/수정 시 즉시 |
+1. 고친 `CLAUDE.md` 또는 `skills/<이름>/` 만 iCloud 의 같은 자리에 복사한다. 지운 스킬은 거기서도 지운다.
+2. 개인 저장소 `~/Desktop/hmin/MY-CLAUDE-SKILL` 의 `README.md`(iCloud 에는 없다)를 본다. 스킬을 더하거나 지웠거나 하는 일·단계·결과물이 달라졌으면 그 스킬 절과 구성 표를 맞춘다.
+3. `bash "$HOME/Desktop/hmin/MY-CLAUDE-SKILL/.sync/sync.sh" -m "<무엇을 왜 바꿨는지 한 줄>"` 로 GitHub 에 올린다. `-m` 이 커밋 제목이다(예: `create-jira-ticket: 호출 문구를 when_to_use 로 옮김`).
 
-- iCloud 경로: `/Users/hyeongminpark/Library/Mobile Documents/com~apple~CloudDocs/claude/`
-- 스킬 백업은 변경된 스킬 디렉토리만 복사 (`cp -r ~/.claude/skills/<skill-name>/ iCloud/claude/skills/<skill-name>/`)
-- iCloud 에 복사한 뒤에는 `bash "$HOME/Desktop/hmin/MY-CLAUDE-SKILL/.sync/sync.sh" -m "<무엇을 왜 바꿨는지 한 줄>"` 를 실행해 개인 GitHub 저장소(`~/Desktop/hmin/MY-CLAUDE-SKILL`)에도 올린다. `-m` 은 커밋 제목이 된다(예: `create-jira-ticket: 호출 문구를 when_to_use 로 옮김`). 빼면 바뀐 경로로 제목을 만든다. 바뀐 것이 없으면 커밋하지 않는다
-- sync.sh 를 실행하기 전에 저장소 루트 `README.md` 를 본다(이 파일은 iCloud 에 없고 저장소에만 있다). 스킬을 더하거나 지웠거나 스킬이 하는 일·단계·결과물이 달라졌으면, 그 스킬 절(무엇 · 필요했던 이유 · 목적 · 단계와 결과물)과 구성 표를 지금 내용으로 고친 뒤 올린다. 달라진 것이 없으면 그대로 둔다
-- iCloud `claude/` 아래에 둔 것은 모두 GitHub 저장소로 올라간다. 볼트 노트, 회사 자료, 그 사본과 묶음(백업 포함)은 이 폴더에 두지 않는다. 볼트는 사용자가 따로 관리한다. 묶음 파일(`*.tgz`, `*.zip` 등)은 복사에서 빠지고, 그 밖의 바이너리가 섞이면 sync.sh 가 커밋하지 않고 멈춘다(종료 코드 4, `.sync/sync.log` 에 이유)
+iCloud `claude/` 아래는 모두 GitHub 로 올라간다. 볼트 노트(사용자가 따로 관리한다), 회사 자료, 그 사본과 묶음(백업 포함)은 두지 않는다. 묶음 파일은 복사에서 빠지고, 그 밖의 바이너리가 섞이면 sync.sh 가 커밋하지 않고 멈춘다(종료 코드 4, 이유는 `.sync/sync.log`).
+
+## 꺼 둔 스킬과 커넥터
+
+30일 동안 쓰지 않은 스킬과 MCP 는 `~/.claude/settings.json` 의 `skillOverrides`, `deniedMcpServers`, `enabledPlugins` 로 껐다(2026-12-31 사용자 결정). 요청에 필요하면 꺼 둔 것과 되살릴 줄을 알린다.
 
 ## 시스템 사전 (Obsidian record)
 
@@ -44,3 +44,10 @@
 - 지난 작업의 경위는 `daily history/index-guide.md`(시스템별)·`date-guide.md`(날짜별)에서 찾고, 날짜 노트(`daily history/YYYY/MM/YYYY-MM-DD.md`)는 `## ` 줄로 주제를 찾아 그 범위만 읽는다.
 - 대화를 기록하거나 record 를 고칠 때는 `record-obsidian` 스킬로 한다. 규칙 본문은 `daily history/SKILL.md`·`record/SKILL.md` 이다. record 의 설계(시스템 폴더 안의 폴더 구성·노트 종류·배치 규칙·새 노트, 새 시스템 사전)는 에이전트가 관리하고 찾기 효율이 나아지는 쪽으로 바로 고친다(2026-12-07 사용자 위임). 그 밖의 볼트 기록 체계(공통 규칙 파일, `record-obsidian` 스킬, 사용자가 정한 것)를 바꾸자는 제안은 볼트 루트 `proposals.md` 에 올려 사용자 확인을 받은 뒤 반영한다. 다른 스킬·스타일 규칙 변경은 여기에 올리지 않는다(스킬은 style `work/skill.md`).
 - 서브에이전트에 시스템 질문을 맡길 때는 볼트 경로와 입구 경로를 프롬프트에 적는다.
+
+# Compact instructions
+
+요약에 아래 둘을 꼭 넣는다. 규칙 파일을 다시 읽지 않고 작업을 잇기 위한 것이다.
+
+- 적용 중인 스타일 규칙: 이 작업에 실제로 걸리는 것만 10줄 안으로, 출처 파일 경로와 함께
+- 사용자가 이 대화에서 준 지시·결정·정정: 뒤집힌 것은 마지막 것만

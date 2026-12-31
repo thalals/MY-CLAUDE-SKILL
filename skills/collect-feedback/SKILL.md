@@ -10,6 +10,7 @@ when_to_use: |
   - 하나의 작업 흐름이 완전히 끝났을 때
   - `/exit`, `/clear` 직전 (CLI가 즉시 처리하므로 그 전에 실행해야 함)
 context: fork
+effort: xhigh
 allowed-tools: Read, Edit, Grep, Glob, Bash(wc:*), Bash(grep:*), Bash(python3:*), Bash(bash:*)
 ---
 
@@ -54,7 +55,9 @@ allowed-tools: Read, Edit, Grep, Glob, Bash(wc:*), Bash(grep:*), Bash(python3:*)
 
 ## 실행 절차
 
-1. **대화 스캔** — 위 수집 대상에 해당하는 발언을 모두 찾는다
+독립된 검색·읽기·확인은 한 번의 Bash 로 묶는다. 호출마다 그때까지의 맥락을 다시 읽는다.
+
+1. **대화 스캔** — 이 글 끝 '이 대화의 사용자 발언' 에서 위 수집 대상에 해당하는 발언을 모두 찾는다. 입력한 글, 작업 중에 보낸 글, 질문 창의 답, 도구 실행을 거절하며 적은 글이 다 들어 있으므로 대화 원본(`.jsonl`)을 따로 뒤지지 않는다. 잘린 글이나 앞뒤 답이 더 필요하면 필요한 번호를 모아 한 번에 부른다: `python3 ${CLAUDE_SKILL_DIR}/scripts/utterances.py ${CLAUDE_SESSION_ID} --show 3 5`
 2. **분류** — `index.md` 파일 목록의 '읽는 때' 와 규칙 제목(스타일 폴더에서 `grep -n "^### " code/*.md work/*.md`)으로 각 항목이 들어갈 주제 파일을 고른다 (아래 "분류 기준 상세" 참조). 주제 파일 전체를 미리 읽지 않는다
 3. **기존 항목 검색** — 신규 항목을 쓰기 전에 스타일 폴더 전체에서 실행한다:
    ```bash
@@ -164,10 +167,9 @@ allowed-tools: Read, Edit, Grep, Glob, Bash(wc:*), Bash(grep:*), Bash(python3:*)
 
 ## 실행 컨텍스트 제약
 
-이 스킬은 `context: fork` 로 서브에이전트에서 실행된다. 부모 대화 이력은 전부 상속되는 것이 전제라 대화 스캔은 정상 동작해야 하지만, **메인 세션으로 돌아가는 것은 마지막 assistant 메시지 하나뿐이다.**
+이 스킬은 `context: fork` 로 서브에이전트에서 실행된다. 부모 대화 이력은 실리지 않으므로 사용자 발언은 이 글 끝의 절로 받고, **메인 세션으로 돌아가는 것은 마지막 assistant 메시지 하나뿐이다.**
 
-- **상속 fallback (2026-10-07):** fork 에 사용자 발언이 하나도 없으면(스킬 본문·시스템 리마인더만 보임) "피드백 없음"으로 끝내지 말고 세션 transcript `~/.claude/projects/<project-dir>/<session-id>.jsonl` 을 읽어 `type == "user"` 의 text 발언을 스캔한다 — `<session-id>` 는 scratchpad 경로의 UUID, `<project-dir>` 는 cwd 의 `/` 를 `-` 로 바꾼 이름. 같은 날 두 차례 상속이 비어 실제로 필요했다
-- **턴 중간 메시지 (2026-10-28):** 작업 중 사용자가 보낸 메시지는 `type == "user"` 행이 아니라 `type == "attachment"` 행의 `rendered[].content`(같은 내용이 `api-request-blob` 의 `message.content[].text` 에도)에 `The user sent a new message while you were working:` 뒤에 실린다 — transcript 를 스캔할 때 이 마커를 grep 해 함께 수집한다. 한 세션의 피드백 4건 중 3건이 이 경로였다
+- **발언 절이 비었거나 '찾지 못했다'·'뽑지 못했다' 로 나오면** "피드백 없음" 으로 끝내지 않고 세션 원본 `~/.claude/projects/<cwd 의 / 를 - 로 바꾼 이름>/<세션 ID>.jsonl` 을 직접 읽는다. 사용자 글은 `type == "user"` 의 text 와, 작업 중에 보낸 글이 실리는 `type == "attachment"` 의 `queued_command` 에 있다. 이 경우와 스크립트가 빠뜨린 발언을 찾은 경우는 보고에 적는다
 - **결과 보고 전체를 마지막 메시지 하나에 담는다.** 표를 여러 턴에 나눠 출력하면 앞부분이 유실된다
 - 중간 진행 상황을 사용자에게 알리려 하지 않는다 — 어차피 전달되지 않는다
 - 사용자에게 확인이 필요한 사항(병합·분할 제안)은 마지막 메시지 안에 **질문 형태로 남긴다**. fork 안에서 사용자에게 직접 물을 수 없다
@@ -178,3 +180,7 @@ allowed-tools: Read, Edit, Grep, Glob, Bash(wc:*), Bash(grep:*), Bash(python3:*)
 - **병합·압축은 사용자 승인 후 적용한다.** 보고에 제안만 남기고 임의로 재구성하지 않는다
 - 주제 파일을 새로 만들거나 나누지 않는다 (사용자 승인 시에만 예외)
 - 칭찬은 **왜 칭찬했는지 분석**하여 해당 주제 파일의 "잘한 것 / 유지할 것" 섹션(없으면 만든다)에 규칙 형태로 기록한다 — 세션 성과 일지("X 버그를 발견함")가 아니라 재적용 가능한 행동 규칙("~할 때 ~한다")으로. 항목 작성 규격의 칭찬 조항 준수
+
+## 이 대화의 사용자 발언
+
+!`python3 ${CLAUDE_SKILL_DIR}/scripts/utterances.py ${CLAUDE_SESSION_ID}`

@@ -16,7 +16,7 @@ iCloud 백업 폴더의 스킬을 이 Mac 의 `~/.claude/skills/` 와 견줘, �
 ## 사용법
 
 - `/sync-icloud-skills` — 모든 스킬을 견주고 맞춘다
-- `/sync-icloud-skills record-obsidian pr-summary` — 적은 스킬만 맞춘다
+- `/sync-icloud-skills record-obsidian jira` — 적은 스킬만 맞춘다
 
 | 이름 | 경로 |
 |---|---|
